@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jesus Loves Me: Level Quest</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen">
+        <div class="screen-content">
+            <h1 class="game-title">Jesus Loves Me: Level Quest</h1>
+            <div class="instructions-box">
+                <h2>How to Play</h2>
+                <p>🎮 Use <strong>Arrow Keys</strong> or <strong>A/D</strong> to move left and right</p>
+                <p>💚 Catch <strong>GREEN hearts</strong> to score points</p>
+                <p>💣 Avoid <strong>RED bombs</strong> or you'll explode!</p>
+                <p>✨ Complete all 5 levels to win!</p>
+            </div>
+            <button id="playBtn" class="play-btn">Play Game</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen hidden">
+        <div class="game-container">
+            <!-- Game UI -->
+            <div class="game-ui">
+                <div class="ui-left">
+                    <div class="ui-item">
+                        <span class="ui-label">Level:</span>
+                        <span id="levelDisplay" class="ui-value">1</span>
+                        <span id="levelName" class="level-name">LOVE</span>
+                    </div>
+                    <div class="ui-item">
+                        <span class="ui-label">Score:</span>
+                        <span id="scoreDisplay" class="ui-value">0</span>
+                    </div>
+                </div>
+                <div class="ui-right">
+                    <div class="ui-item">
+                        <span class="ui-label">Goal:</span>
+                        <span id="goalDisplay" class="ui-value">0/10</span>
+                    </div>
+                    <div id="timerContainer" class="ui-item hidden">
+                        <span class="ui-label">Time:</span>
+                        <span id="timerDisplay" class="ui-value">60</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Canvas -->
+            <canvas id="gameCanvas"></canvas>
+
+            <!-- Message Display -->
+            <div id="messageDisplay" class="message-display"></div>
+        </div>
+    </div>
+
+    <!-- Level Complete Screen -->
+    <div id="levelCompleteScreen" class="screen hidden">
+        <div class="screen-content">
+            <h2 id="levelCompleteTitle">Level Complete!</h2>
+            <p id="levelCompleteMessage" class="level-message"></p>
+            <button id="nextLevelBtn" class="play-btn">Next Level</button>
+        </div>
+    </div>
+
+    <!-- Game Over Screen (Bomb Explosion) -->
+    <div id="gameOverScreen" class="screen hidden">
+        <div class="screen-content">
+            <h2 class="boom-title">💥 BOOM! 💥</h2>
+            <p class="game-over-message">Try again! Jesus loves you!</p>
+            <button id="retryBtn" class="play-btn">Retry Level</button>
+        </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryScreen" class="screen hidden">
+        <div class="screen-content">
+            <h2 class="victory-title">🎉 Victory! 🎉</h2>
+            <p id="victoryMessage" class="victory-message">Jesus loves me — I will shine!</p>
+            <button id="restartGameBtn" class="play-btn">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <script src="game.js"></script>
+</body>
+</html>
