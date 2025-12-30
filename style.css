@@ -267,6 +267,85 @@ body {
 }
 
 /* ============================================
+   Touch Controls (Mobile)
+   ============================================ */
+.touch-controls {
+    display: none; /* Hidden on desktop by default */
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+}
+
+.dpad-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.dpad-middle {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.dpad-btn {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #667eea;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #667eea;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.1s;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dpad-btn:active,
+.dpad-btn.active {
+    background: #667eea;
+    color: white;
+    transform: scale(0.95);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dpad-center {
+    width: 60px;
+    height: 60px;
+    visibility: hidden;
+}
+
+.dpad-up,
+.dpad-down {
+    width: 60px;
+}
+
+.dpad-left,
+.dpad-right {
+    width: 60px;
+}
+
+/* Show touch controls on mobile devices */
+@media (max-width: 768px) {
+    .touch-controls {
+        display: block;
+    }
+    
+    .game-container {
+        padding-bottom: 100px; /* Make room for touch controls */
+    }
+}
+
+/* ============================================
    Responsive Design
    ============================================ */
 @media (max-width: 768px) {
@@ -285,5 +364,22 @@ body {
     #gameCanvas {
         width: 100%;
         height: auto;
+        touch-action: none; /* Prevent default touch behaviors */
     }
+}
+
+/* Prevent text selection on mobile */
+* {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* Allow text selection in specific areas */
+.screen-content,
+.ui-label,
+.ui-value {
+    -webkit-user-select: text;
+    user-select: text;
 }

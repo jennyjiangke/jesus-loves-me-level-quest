@@ -104,9 +104,20 @@ let confettiParticles = [];
 const keys = {
     left: false,
     right: false,
+    up: false,
+    down: false,
     a: false,
-    d: false
+    d: false,
+    w: false,
+    s: false
 };
+
+// ============================================
+// Touch State
+// ============================================
+let touchStartX = 0;
+let touchStartY = 0;
+let isTouching = false;
 
 // ============================================
 // Screen Elements
@@ -215,6 +226,7 @@ function createFallingObject() {
 // Update Player
 // ============================================
 function updatePlayer() {
+    // Horizontal movement
     if (keys.left || keys.a) {
         player.x -= player.speed;
         if (player.x < 0) player.x = 0;
@@ -224,6 +236,19 @@ function updatePlayer() {
         player.x += player.speed;
         if (player.x + player.width > canvas.width) {
             player.x = canvas.width - player.width;
+        }
+    }
+    
+    // Vertical movement (for mobile touch control)
+    if (keys.up || keys.w) {
+        player.y -= player.speed;
+        if (player.y < 0) player.y = 0;
+    }
+    
+    if (keys.down || keys.s) {
+        player.y += player.speed;
+        if (player.y + player.height > canvas.height) {
+            player.y = canvas.height - player.height;
         }
     }
 }
@@ -624,6 +649,14 @@ document.addEventListener('keydown', (e) => {
             keys.right = true;
             e.preventDefault();
             break;
+        case 'ArrowUp':
+            keys.up = true;
+            e.preventDefault();
+            break;
+        case 'ArrowDown':
+            keys.down = true;
+            e.preventDefault();
+            break;
         case 'a':
         case 'A':
             keys.a = true;
@@ -632,6 +665,16 @@ document.addEventListener('keydown', (e) => {
         case 'd':
         case 'D':
             keys.d = true;
+            e.preventDefault();
+            break;
+        case 'w':
+        case 'W':
+            keys.w = true;
+            e.preventDefault();
+            break;
+        case 's':
+        case 'S':
+            keys.s = true;
             e.preventDefault();
             break;
     }
@@ -645,6 +688,12 @@ document.addEventListener('keyup', (e) => {
         case 'ArrowRight':
             keys.right = false;
             break;
+        case 'ArrowUp':
+            keys.up = false;
+            break;
+        case 'ArrowDown':
+            keys.down = false;
+            break;
         case 'a':
         case 'A':
             keys.a = false;
@@ -653,8 +702,132 @@ document.addEventListener('keyup', (e) => {
         case 'D':
             keys.d = false;
             break;
+        case 'w':
+        case 'W':
+            keys.w = false;
+            break;
+        case 's':
+        case 'S':
+            keys.s = false;
+            break;
     }
 });
+
+// ============================================
+// Touch Events (Mobile Support)
+// ============================================
+function setupTouchControls() {
+    // Touch start on canvas
+    canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        touchStartX = touch.clientX - rect.left;
+        touchStartY = touch.clientY - rect.top;
+        isTouching = true;
+    }, { passive: false });
+
+    // Touch move on canvas (swipe control)
+    canvas.addEventListener('touchmove', (e) => {
+        if (!isTouching) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = canvas.getBoundingClientRect();
+        const touchX = touch.clientX - rect.left;
+        const touchY = touch.clientY - rect.top;
+        
+        const deltaX = touchX - touchStartX;
+        const deltaY = touchY - touchStartY;
+        const threshold = 10; // Minimum movement to trigger
+        
+        // Reset keys
+        keys.left = false;
+        keys.right = false;
+        keys.up = false;
+        keys.down = false;
+        
+        // Determine direction based on larger movement
+        if (Math.abs(deltaX) > threshold || Math.abs(deltaY) > threshold) {
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                // Horizontal movement
+                if (deltaX > 0) {
+                    keys.right = true;
+                } else {
+                    keys.left = true;
+                }
+            } else {
+                // Vertical movement
+                if (deltaY > 0) {
+                    keys.down = true;
+                } else {
+                    keys.up = true;
+                }
+            }
+        }
+    }, { passive: false });
+
+    // Touch end
+    canvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        isTouching = false;
+        keys.left = false;
+        keys.right = false;
+        keys.up = false;
+        keys.down = false;
+    }, { passive: false });
+
+    canvas.addEventListener('touchcancel', (e) => {
+        e.preventDefault();
+        isTouching = false;
+        keys.left = false;
+        keys.right = false;
+        keys.up = false;
+        keys.down = false;
+    }, { passive: false });
+
+    // Virtual D-pad buttons
+    const dpadButtons = document.querySelectorAll('.dpad-btn[data-direction]');
+    dpadButtons.forEach(btn => {
+        const direction = btn.getAttribute('data-direction');
+        
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys[direction] = true;
+            btn.classList.add('active');
+        }, { passive: false });
+
+        btn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys[direction] = false;
+            btn.classList.remove('active');
+        }, { passive: false });
+
+        btn.addEventListener('touchcancel', (e) => {
+            e.preventDefault();
+            keys[direction] = false;
+            btn.classList.remove('active');
+        }, { passive: false });
+
+        // Also support mouse clicks for testing
+        btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            keys[direction] = true;
+            btn.classList.add('active');
+        });
+
+        btn.addEventListener('mouseup', (e) => {
+            e.preventDefault();
+            keys[direction] = false;
+            btn.classList.remove('active');
+        });
+
+        btn.addEventListener('mouseleave', (e) => {
+            e.preventDefault();
+            keys[direction] = false;
+            btn.classList.remove('active');
+        });
+    });
+}
 
 // ============================================
 // Button Events
@@ -667,6 +840,9 @@ document.getElementById('restartGameBtn').addEventListener('click', () => {
     confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
     initGame();
 });
+
+// Initialize touch controls
+setupTouchControls();
 
 // ============================================
 // Confetti Animation Loop
